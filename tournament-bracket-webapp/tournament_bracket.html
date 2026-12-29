@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Family Game Night Bracket</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--background, #f8fafc);
+      color: var(--foreground, #0f172a);
+      min-height: 100vh;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      body {
+        background-color: var(--background, #0f172a);
+        color: var(--foreground, #f8fafc);
+      }
+    }
+
+    .app {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border, rgba(148, 163, 184, 0.28));
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary, #2563eb);
+      color: var(--primary-foreground, #ffffff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted-foreground, #64748b);
+    }
+
+    .card {
+      background: var(--card, #ffffff);
+      border: 1px solid var(--card-border, rgba(148, 163, 184, 0.25));
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .card {
+        background: var(--card, #1e293b);
+        border-color: var(--card-border, rgba(148, 163, 184, 0.2));
+      }
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted-foreground, #64748b);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border, rgba(148, 163, 184, 0.35));
+      background: var(--background, #f8fafc);
+      color: var(--foreground, #0f172a);
+      outline: none;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      input[type="text"] {
+        background: var(--background, #0f172a);
+        color: var(--foreground, #f8fafc);
+      }
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--primary, #2563eb);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+    }
+
+    .add-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease, background-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary, #2563eb);
+      color: var(--primary-foreground, #ffffff);
+    }
+
+    .btn-secondary {
+      background: var(--secondary, rgba(148, 163, 184, 0.18));
+      color: var(--foreground, #0f172a);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .btn-secondary {
+        color: var(--foreground, #f8fafc);
+      }
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: var(--error, #dc2626);
+    }
+
+    .btn-block {
+      width: 100%;
+      padding: 14px 18px;
+      font-size: 16px;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .quick-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      align-items: center;
+    }
+
+    .player-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      min-height: 36px;
+    }
+
+    .player-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--background, #f1f5f9);
+      border: 1px solid var(--border, rgba(148, 163, 184, 0.3));
+      padding: 6px 10px 6px 12px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .player-chip {
+        background: var(--background, #0f172a);
+      }
+    }
+
+    .chip-remove {
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.22);
+      color: var(--muted-foreground, #64748b);
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .empty-hint {
+      font-size: 13px;
+      color: var(--muted-foreground, #64748b);
+      margin: 8px 0 0;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border, rgba(148, 163, 184, 0.22));
+      font-size: 14px;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary, #2563eb);
+    }
+
+    /* Bracket controls */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .view-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .view-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      background: var(--card, #ffffff);
+      border: 1px solid var(--card-border, rgba(148, 163, 184, 0.28));
+      color: var(--muted-foreground, #64748b);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .tab-btn {
+        background: var(--card, #1e293b);
+      }
+    }
+
+    .tab-btn.active {
+      background: var(--primary, #2563eb);
+      color: var(--primary-foreground, #ffffff);
+      border-color: transparent;
+    }
+
+    .champion-banner {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(37, 99, 235, 0.14));
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 14px;
+      padding: 18px 16px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .champion-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--warning, #d97706);
+      margin-bottom: 4px;
+    }
+
+    .champion-name {
+      font-size: 24px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    /* Match Cards */
+    .round-matches {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .round-matches {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .match-card {
+      background: var(--card, #ffffff);
+      border: 1px solid var(--card-border, rgba(148, 163, 184, 0.28));
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .match-card {
+        background: var(--card, #1e293b);
+      }
+    }
+
+    .match-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted-foreground, #64748b);
+      border-bottom: 1px solid var(--border, rgba(148, 163, 184, 0.18));
+    }
+
+    .slot-btn {
+      width: 100%;
+      justify-content: space-between;
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: 0;
+      background: transparent;
+      color: var(--foreground, #0f172a);
+      font-size: 15px;
+      font-weight: 500;
+      border-bottom: 1px solid var(--border, rgba(148, 163, 184, 0.15));
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .slot-btn {
+        color: var(--foreground, #f8fafc);
+      }
+    }
+
+    .slot-btn:last-child {
+      border-bottom: none;
+    }
+
+    .slot-btn:active:not(:disabled) {
+      background: rgba(37, 99, 235, 0.08);
+    }
+
+    .slot-btn.winner {
+      background: rgba(34, 197, 94, 0.14);
+      color: var(--foreground, #0f172a);
+      font-weight: 700;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .slot-btn.winner {
+        color: var(--foreground, #f8fafc);
+      }
+    }
+
+    .slot-btn.loser {
+      opacity: 0.55;
+      text-decoration: line-through;
+    }
+
+    .slot-btn.bye {
+      font-style: italic;
+      color: var(--muted-foreground, #64748b);
+    }
+
+    .slot-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding-right: 8px;
+    }
+
+    .slot-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--success, #16a34a);
+      flex-shrink: 0;
+    }
+
+    /* Full bracket horizontal view */
+    .full-bracket {
+      display: flex;
+      gap: 20px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      align-items: stretch;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .bracket-col {
+      min-width: 220px;
+      flex: 1 0 220px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bracket-col-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted-foreground, #64748b);
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .bracket-col-matches {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      gap: 14px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .status-note {
+      font-size: 12px;
+      color: var(--muted-foreground, #64748b);
+      text-align: center;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🏆</div>
+        <div style="min-width:0;">
+          <h1 id="headerTitle">Game Night Bracket</h1>
+          <p class="subtitle" id="headerSubtitle">100% offline · Saved on device</p>
+        </div>
+      </div>
+      <button id="resetBtn" class="btn-danger btn-sm hidden" type="button">New</button>
+    </header>
+
+    <!-- SETUP VIEW -->
+    <main id="setupView">
+      <div class="card">
+        <label class="field-label" for="titleInput">Tournament Name (optional)</label>
+        <input id="titleInput" type="text" placeholder="e.g., Family Mario Kart Cup" maxlength="40" />
+      </div>
+
+      <div class="card">
+        <label class="field-label" for="playerInput">Add Players</label>
+        <div class="add-row">
+          <input id="playerInput" type="text" placeholder="Name (or comma-separated)" maxlength="80" autocomplete="off" />
+          <button id="addPlayerBtn" class="btn-primary" type="button">Add</button>
+        </div>
+
+        <div class="quick-bar">
+          <button id="fill4Btn" class="btn-secondary btn-sm" type="button">Sample 4</button>
+          <button id="fill8Btn" class="btn-secondary btn-sm" type="button">Sample 8</button>
+          <button id="clearPlayersBtn" class="btn-secondary btn-sm" type="button">Clear</button>
+          <span class="subtitle" id="playerCountLabel" style="margin-left:auto;">0 players</span>
+        </div>
+
+        <div id="playerList" class="player-list"></div>
+        <p id="emptyHint" class="empty-hint">Add at least 2 players. Odd counts automatically get BYEs.</p>
+
+        <div class="toggle-row">
+          <span>Shuffle player matchups</span>
+          <input id="shuffleToggle" type="checkbox" checked />
+        </div>
+      </div>
+
+      <button id="startBtn" class="btn-primary btn-block" type="button" disabled>Start Tournament</button>
+    </main>
+
+    <!-- BRACKET VIEW -->
+    <main id="bracketView" class="hidden">
+      <div id="championBanner" class="champion-banner hidden">
+        <div class="champion-label">Champion</div>
+        <p id="championName" class="champion-name"></p>
+      </div>
+
+      <div class="toolbar">
+        <span class="subtitle" id="progressText">Tap a player to advance them</span>
+        <button id="toggleLayoutBtn" class="btn-secondary btn-sm" type="button">Full Bracket</button>
+      </div>
+
+      <div id="roundTabs" class="view-tabs"></div>
+
+      <div id="singleRoundContainer" class="round-matches"></div>
+      <div id="fullBracketContainer" class="full-bracket hidden"></div>
+
+      <p class="status-note">Tap the other player in any match to change a result.</p>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "family_game_night_bracket_v1";
+      const SAMPLE_NAMES = ["Mom", "Dad", "Alex", "Maya", "Sam", "Jordan", "Grandma", "Grandpa"];
+
+      let state = loadState() || {
+        phase: "setup",
+        title: "",
+        players: [],
+        shuffle: true,
+        rounds: [],
+        activeRound: 0,
+        fullView: false
+      };
+
+      let confirmResetTimer = null;
+
+      // DOM refs
+      const headerTitle = document.getElementById("headerTitle");
+      const headerSubtitle = document.getElementById("headerSubtitle");
+      const resetBtn = document.getElementById("resetBtn");
+      const setupView = document.getElementById("setupView");
+      const bracketView = document.getElementById("bracketView");
+
+      const titleInput = document.getElementById("titleInput");
+      const playerInput = document.getElementById("playerInput");
+      const addPlayerBtn = document.getElementById("addPlayerBtn");
+      const fill4Btn = document.getElementById("fill4Btn");
+      const fill8Btn = document.getElementById("fill8Btn");
+      const clearPlayersBtn = document.getElementById("clearPlayersBtn");
+      const playerCountLabel = document.getElementById("playerCountLabel");
+      const playerList = document.getElementById("playerList");
+      const emptyHint = document.getElementById("emptyHint");
+      const shuffleToggle = document.getElementById("shuffleToggle");
+      const startBtn = document.getElementById("startBtn");
+
+      const championBanner = document.getElementById("championBanner");
+      const championName = document.getElementById("championName");
+      const progressText = document.getElementById("progressText");
+      const toggleLayoutBtn = document.getElementById("toggleLayoutBtn");
+      const roundTabs = document.getElementById("roundTabs");
+      const singleRoundContainer = document.getElementById("singleRoundContainer");
+      const fullBracketContainer = document.getElementById("fullBracketContainer");
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage errors in restricted environments
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function nextPowerOf2(n) {
+        let p = 1;
+        while (p < n) p *= 2;
+        return p;
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function getRoundName(roundIndex, totalRounds) {
+        const remaining = totalRounds - roundIndex;
+        if (remaining === 1) return "Final";
+        if (remaining === 2) return "Semifinals";
+        if (remaining === 3) return "Quarterfinals";
+        return "Round " + (roundIndex + 1);
+      }
+
+      function buildBracket(players, shouldShuffle) {
+        const seeded = shouldShuffle ? shuffleArray(players) : players.slice();
+        const size = nextPowerOf2(seeded.length);
+        const totalRounds = Math.log2(size);
+        const byes = size - seeded.length;
+
+        // Place players and BYEs so BYEs are spread across matches (no BYE vs BYE)
+        const slots = new Array(size).fill(null);
+        let pIdx = 0;
+        let bLeft = byes;
+        for (let i = 0; i < size; i += 2) {
+          slots[i] = seeded[pIdx++];
+          if (bLeft > 0) {
+            slots[i + 1] = "BYE";
+            bLeft--;
+          } else {
+            slots[i + 1] = seeded[pIdx++];
+          }
+        }
+
+        const rounds = [];
+        for (let r = 0; r < totalRounds; r++) {
+          const matchCount = size / Math.pow(2, r + 1);
+          const matches = [];
+          for (let m = 0; m < matchCount; m++) {
+            matches.push({ p1: null, p2: null, winner: null });
+          }
+          rounds.push(matches);
+        }
+
+        // Populate round 0
+        for (let m = 0; m < rounds[0].length; m++) {
+          rounds[0][m].p1 = slots[m * 2];
+          rounds[0][m].p2 = slots[m * 2 + 1];
+        }
+
+        // Auto-advance BYEs in round 0
+        for (let m = 0; m < rounds[0].length; m++) {
+          const match = rounds[0][m];
+          if (match.p1 === "BYE" && match.p2 && match.p2 !== "BYE") {
+            match.winner = match.p2;
+            propagateWinner(rounds, 0, m, match.p2);
+          } else if (match.p2 === "BYE" && match.p1 && match.p1 !== "BYE") {
+            match.winner = match.p1;
+            propagateWinner(rounds, 0, m, match.p1);
+          }
+        }
+
+        return rounds;
+      }
+
+      function clearDownstream(rounds, roundIdx, matchIdx) {
+        if (roundIdx + 1 >= rounds.length) return;
+        const nextMatchIdx = Math.floor(matchIdx / 2);
+        const slotKey = matchIdx % 2 === 0 ? "p1" : "p2";
+        const nextMatch = rounds[roundIdx + 1][nextMatchIdx];
+        if (nextMatch[slotKey] !== null) {
+          nextMatch[slotKey] = null;
+        }
+        if (nextMatch.winner !== null) {
+          nextMatch.winner = null;
+          clearDownstream(rounds, roundIdx + 1, nextMatchIdx);
+        }
+      }
+
+      function propagateWinner(rounds, roundIdx, matchIdx, winnerName) {
+        if (roundIdx + 1 >= rounds.length) return;
+        const nextMatchIdx = Math.floor(matchIdx / 2);
+        const slotKey = matchIdx % 2 === 0 ? "p1" : "p2";
+        const nextMatch = rounds[roundIdx + 1][nextMatchIdx];
+        if (nextMatch[slotKey] !== winnerName) {
+          nextMatch[slotKey] = winnerName;
+          if (nextMatch.winner !== null && nextMatch.winner !== winnerName) {
+            nextMatch.winner = null;
+            clearDownstream(rounds, roundIdx + 1, nextMatchIdx);
+          }
+        }
+      }
+
+      function selectWinner(roundIdx, matchIdx, playerName) {
+        const match = state.rounds[roundIdx][matchIdx];
+        if (!playerName || playerName === "BYE") return;
+        if (match.p1 === "BYE" || match.p2 === "BYE") return;
+        if (!match.p1 || !match.p2) return;
+
+        if (match.winner === playerName) {
+          // Toggle off to undo
+          match.winner = null;
+          clearDownstream(state.rounds, roundIdx, matchIdx);
+        } else {
+          if (match.winner !== null) {
+            clearDownstream(state.rounds, roundIdx, matchIdx);
+          }
+          match.winner = playerName;
+          propagateWinner(state.rounds, roundIdx, matchIdx, playerName);
+        }
+
+        // If current round is complete and not final, keep user viewing or let them tap next
+        saveState();
+        render();
+      }
+
+      function addPlayersFromInput() {
+        const raw = playerInput.value.trim();
+        if (!raw) return;
+        const parts = raw.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+        parts.forEach(name => {
+          if (name.toUpperCase() !== "BYE" && !state.players.includes(name)) {
+            state.players.push(name);
+          }
+        });
+        playerInput.value = "";
+        saveState();
+        render();
+        playerInput.focus();
+      }
+
+      function renderSetup() {
+        setupView.classList.remove("hidden");
+        bracketView.classList.add("hidden");
+        resetBtn.classList.add("hidden");
+
+        headerTitle.textContent = "Game Night Bracket";
+        headerSubtitle.textContent = "100% offline · Saved on device";
+
+        titleInput.value = state.title || "";
+        shuffleToggle.checked = !!state.shuffle;
+
+        const count = state.players.length;
+        playerCountLabel.textContent = count + (count === 1 ? " player" : " players");
+        emptyHint.classList.toggle("hidden", count > 0);
+        startBtn.disabled = count < 2;
+
+        playerList.innerHTML = state.players
+          .map((name, idx) =>
+            `<span class="player-chip">${escapeHtml(name)}<button class="chip-remove" type="button" data-remove="${idx}" aria-label="Remove ${escapeHtml(name)}">&times;</button></span>`
+          )
+          .join("");
+      }
+
+      function createMatchHtml(match, rIdx, mIdx) {
+        const isByeMatch = match.p1 === "BYE" || match.p2 === "BYE";
+        const ready = match.p1 && match.p2 && !isByeMatch;
+        const label = "Match " + (mIdx + 1);
+        const status = match.winner ? (isByeMatch ? "Auto-advance" : "Done") : (ready ? "Tap winner" : "Waiting");
+
+        const renderSlot = (name, key) => {
+          if (!name) {
+            return `<button class="slot-btn bye" type="button" disabled><span class="slot-name">TBD</span></button>`;
+          }
+          if (name === "BYE") {
+            return `<button class="slot-btn bye" type="button" disabled><span class="slot-name">BYE</span></button>`;
+          }
+          const isWinner = match.winner === name;
+          const isLoser = match.winner && !isWinner;
+          const cls = "slot-btn" + (isWinner ? " winner" : "") + (isLoser ? " loser" : "");
+          const badge = isWinner ? `<span class="slot-badge">✓ Win</span>` : "";
+          const disabled = (!ready && !isByeMatch) || isByeMatch ? "disabled" : "";
+          return `<button class="${cls}" type="button" data-r="${rIdx}" data-m="${mIdx}" data-p="${escapeHtml(name)}" ${disabled}>
+            <span class="slot-name">${escapeHtml(name)}</span>${badge}
+          </button>`;
+        };
+
+        return `<div class="match-card">
+          <div class="match-header"><span>${label}</span><span>${status}</span></div>
+          ${renderSlot(match.p1, "p1")}
+          ${renderSlot(match.p2, "p2")}
+        </div>`;
+      }
+
+      function renderBracket() {
+        setupView.classList.add("hidden");
+        bracketView.classList.remove("hidden");
+        resetBtn.classList.remove("hidden");
+
+        headerTitle.textContent = state.title.trim() || "Game Night Bracket";
+        headerSubtitle.textContent = state.players.length + " players · Offline";
+
+        const rounds = state.rounds;
+        const totalRounds = rounds.length;
+        const finalMatch = rounds[totalRounds - 1][0];
+
+        if (finalMatch && finalMatch.winner) {
+          championBanner.classList.remove("hidden");
+          championName.textContent = finalMatch.winner;
+        } else {
+          championBanner.classList.add("hidden");
+        }
+
+        // Progress text
+        let totalPlayable = 0;
+        let donePlayable = 0;
+        rounds.forEach(round => {
+          round.forEach(m => {
+            if (m.p1 === "BYE" || m.p2 === "BYE") return;
+            totalPlayable++;
+            if (m.winner) donePlayable++;
+          });
+        });
+        progressText.textContent = donePlayable + " of " + totalPlayable + " matches decided";
+
+        toggleLayoutBtn.textContent = state.fullView ? "Round View" : "Full Bracket";
+
+        if (state.fullView) {
+          roundTabs.classList.add("hidden");
+          singleRoundContainer.classList.add("hidden");
+          fullBracketContainer.classList.remove("hidden");
+
+          fullBracketContainer.innerHTML = rounds.map((round, rIdx) => {
+            const title = getRoundName(rIdx, totalRounds);
+            const matchesHtml = round.map((m, mIdx) => createMatchHtml(m, rIdx, mIdx)).join("");
+            return `<div class="bracket-col">
+              <div class="bracket-col-title">${title}</div>
+              <div class="bracket-col-matches">${matchesHtml}</div>
+            </div>`;
+          }).join("");
+        } else {
+          roundTabs.classList.remove("hidden");
+          singleRoundContainer.classList.remove("hidden");
+          fullBracketContainer.classList.add("hidden");
+
+          if (state.activeRound >= totalRounds) state.activeRound = 0;
+
+          roundTabs.innerHTML = rounds.map((round, rIdx) => {
+            const name = getRoundName(rIdx, totalRounds);
+            const active = rIdx === state.activeRound ? " active" : "";
+            return `<button class="tab-btn${active}" type="button" data-round-tab="${rIdx}">${name}</button>`;
+          }).join("");
+
+          const activeMatches = rounds[state.activeRound];
+          singleRoundContainer.innerHTML = activeMatches
+            .map((m, mIdx) => createMatchHtml(m, state.activeRound, mIdx))
+            .join("");
+        }
+      }
+
+      function render() {
+        if (state.phase === "bracket" && state.rounds.length > 0) {
+          renderBracket();
+        } else {
+          renderSetup();
+        }
+      }
+
+      // Event Listeners
+      titleInput.addEventListener("input", () => {
+        state.title = titleInput.value;
+        saveState();
+      });
+
+      shuffleToggle.addEventListener("change", () => {
+        state.shuffle = shuffleToggle.checked;
+        saveState();
+      });
+
+      addPlayerBtn.addEventListener("click", addPlayersFromInput);
+      playerInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addPlayersFromInput();
+        }
+      });
+
+      fill4Btn.addEventListener("click", () => {
+        state.players = SAMPLE_NAMES.slice(0, 4);
+        saveState();
+        render();
+      });
+
+      fill8Btn.addEventListener("click", () => {
+        state.players = SAMPLE_NAMES.slice(0, 8);
+        saveState();
+        render();
+      });
+
+      clearPlayersBtn.addEventListener("click", () => {
+        state.players = [];
+        saveState();
+        render();
+      });
+
+      playerList.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-remove]");
+        if (!btn) return;
+        const idx = Number(btn.getAttribute("data-remove"));
+        state.players.splice(idx, 1);
+        saveState();
+        render();
+      });
+
+      startBtn.addEventListener("click", () => {
+        if (state.players.length < 2) return;
+        state.rounds = buildBracket(state.players, state.shuffle);
+        state.phase = "bracket";
+        state.activeRound = 0;
+        saveState();
+        render();
+      });
+
+      toggleLayoutBtn.addEventListener("click", () => {
+        state.fullView = !state.fullView;
+        saveState();
+        render();
+      });
+
+      roundTabs.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-round-tab]");
+        if (!btn) return;
+        state.activeRound = Number(btn.getAttribute("data-round-tab"));
+        saveState();
+        render();
+      });
+
+      bracketView.addEventListener("click", (e) => {
+        const btn = e.target.closest(".slot-btn[data-r]");
+        if (!btn || btn.disabled) return;
+        const r = Number(btn.getAttribute("data-r"));
+        const m = Number(btn.getAttribute("data-m"));
+        const p = btn.getAttribute("data-p");
+        selectWinner(r, m, p);
+      });
+
+      resetBtn.addEventListener("click", () => {
+        if (resetBtn.dataset.confirm === "true") {
+          clearTimeout(confirmResetTimer);
+          resetBtn.dataset.confirm = "false";
+          resetBtn.textContent = "New";
+          state.phase = "setup";
+          state.rounds = [];
+          state.activeRound = 0;
+          saveState();
+          render();
+        } else {
+          resetBtn.dataset.confirm = "true";
+          resetBtn.textContent = "Tap again to reset";
+          confirmResetTimer = setTimeout(() => {
+            resetBtn.dataset.confirm = "false";
+            resetBtn.textContent = "New";
+          }, 3000);
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
