@@ -271,6 +271,17 @@
       margin-bottom: 14px;
     }
 
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-active {
+      background: var(--primary, #2563eb);
+      color: var(--primary-foreground, #ffffff);
+    }
+
     .view-tabs {
       display: flex;
       gap: 6px;
@@ -534,7 +545,10 @@
 
       <div class="toolbar">
         <span class="subtitle" id="progressText">Tap a player to advance them</span>
-        <button id="toggleLayoutBtn" class="btn-secondary btn-sm" type="button">Full Bracket</button>
+        <div class="toolbar-actions">
+          <button id="toggleCompletedBtn" class="btn-secondary btn-sm" type="button">Hide Done</button>
+          <button id="toggleLayoutBtn" class="btn-secondary btn-sm" type="button">Full Bracket</button>
+        </div>
       </div>
 
       <div id="roundTabs" class="view-tabs"></div>
@@ -558,7 +572,8 @@
         shuffle: true,
         rounds: [],
         activeRound: 0,
-        fullView: false
+        fullView: true,
+        hideCompleted: false
       };
 
       let confirmResetTimer = null;
@@ -585,6 +600,7 @@
       const championBanner = document.getElementById("championBanner");
       const championName = document.getElementById("championName");
       const progressText = document.getElementById("progressText");
+      const toggleCompletedBtn = document.getElementById("toggleCompletedBtn");
       const toggleLayoutBtn = document.getElementById("toggleLayoutBtn");
       const roundTabs = document.getElementById("roundTabs");
       const singleRoundContainer = document.getElementById("singleRoundContainer");
@@ -841,6 +857,9 @@
         });
         progressText.textContent = donePlayable + " of " + totalPlayable + " matches decided";
 
+        toggleCompletedBtn.textContent = state.hideCompleted ? "Show Done" : "Hide Done";
+        toggleCompletedBtn.classList.toggle("btn-active", !!state.hideCompleted);
+        toggleCompletedBtn.classList.toggle("btn-secondary", !state.hideCompleted);
         toggleLayoutBtn.textContent = state.fullView ? "Round View" : "Full Bracket";
 
         if (state.fullView) {
@@ -848,14 +867,20 @@
           singleRoundContainer.classList.add("hidden");
           fullBracketContainer.classList.remove("hidden");
 
-          fullBracketContainer.innerHTML = rounds.map((round, rIdx) => {
+          const colsHtml = rounds.map((round, rIdx) => {
+            const visibleMatches = round
+              .map((m, mIdx) => ({ m, mIdx }))
+              .filter(({ m }) => !state.hideCompleted || !m.winner);
+            if (visibleMatches.length === 0) return "";
             const title = getRoundName(rIdx, totalRounds);
-            const matchesHtml = round.map((m, mIdx) => createMatchHtml(m, rIdx, mIdx)).join("");
+            const matchesHtml = visibleMatches.map(({ m, mIdx }) => createMatchHtml(m, rIdx, mIdx)).join("");
             return `<div class="bracket-col">
               <div class="bracket-col-title">${title}</div>
               <div class="bracket-col-matches">${matchesHtml}</div>
             </div>`;
-          }).join("");
+          }).filter(Boolean).join("");
+
+          fullBracketContainer.innerHTML = colsHtml || `<p class="empty-hint" style="width:100%;text-align:center;">All matches complete!</p>`;
         } else {
           roundTabs.classList.remove("hidden");
           singleRoundContainer.classList.remove("hidden");
@@ -869,10 +894,12 @@
             return `<button class="tab-btn${active}" type="button" data-round-tab="${rIdx}">${name}</button>`;
           }).join("");
 
-          const activeMatches = rounds[state.activeRound];
-          singleRoundContainer.innerHTML = activeMatches
-            .map((m, mIdx) => createMatchHtml(m, state.activeRound, mIdx))
-            .join("");
+          const activeMatches = rounds[state.activeRound]
+            .map((m, mIdx) => ({ m, mIdx }))
+            .filter(({ m }) => !state.hideCompleted || !m.winner);
+          singleRoundContainer.innerHTML = activeMatches.length > 0
+            ? activeMatches.map(({ m, mIdx }) => createMatchHtml(m, state.activeRound, mIdx)).join("")
+            : `<p class="empty-hint" style="grid-column:1/-1;text-align:center;">All matches in this round are complete.</p>`;
         }
       }
 
@@ -935,6 +962,12 @@
         state.rounds = buildBracket(state.players, state.shuffle);
         state.phase = "bracket";
         state.activeRound = 0;
+        saveState();
+        render();
+      });
+
+      toggleCompletedBtn.addEventListener("click", () => {
+        state.hideCompleted = !state.hideCompleted;
         saveState();
         render();
       });
