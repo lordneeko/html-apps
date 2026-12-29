@@ -37,6 +37,33 @@
       padding: 16px 16px 48px;
     }
 
+    @media (min-width: 1100px) {
+      .app {
+        max-width: 100%;
+        padding: 20px 32px 48px;
+      }
+
+      #setupView {
+        max-width: 680px;
+        margin: 0 auto;
+      }
+    }
+
+    body.tv-mode header .subtitle,
+    body.tv-mode .status-note {
+      display: none;
+    }
+
+    body.tv-mode .app {
+      max-width: 100%;
+      padding: 14px 24px 24px;
+    }
+
+    body.tv-mode header {
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+    }
+
     header {
       display: flex;
       align-items: center;
@@ -361,6 +388,16 @@
       border: 1px solid var(--card-border, rgba(148, 163, 184, 0.28));
       border-radius: 12px;
       overflow: hidden;
+      position: relative;
+    }
+
+    .match-card.ready {
+      border-color: rgba(37, 99, 235, 0.55);
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.18), 0 4px 12px rgba(37, 99, 235, 0.08);
+    }
+
+    .match-card.waiting {
+      opacity: 0.72;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -411,6 +448,7 @@
       background: rgba(34, 197, 94, 0.14);
       color: var(--foreground, #0f172a);
       font-weight: 700;
+      box-shadow: inset 3px 0 0 #16a34a;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -444,13 +482,34 @@
     }
 
     /* Full bracket horizontal view */
-    .full-bracket {
-      display: flex;
-      gap: 20px;
+    .full-bracket-wrap {
+      position: relative;
       overflow-x: auto;
       padding-bottom: 12px;
-      align-items: stretch;
       -webkit-overflow-scrolling: touch;
+    }
+
+    .full-bracket {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      gap: 28px;
+      align-items: stretch;
+      min-width: min-content;
+    }
+
+    .bracket-connectors {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bracket-connectors path {
+      fill: none;
+      stroke: var(--border, rgba(148, 163, 184, 0.45));
+      stroke-width: 1.5;
     }
 
     .bracket-col {
@@ -458,6 +517,27 @@
       flex: 1 0 220px;
       display: flex;
       flex-direction: column;
+    }
+
+    @media (min-width: 1100px) {
+      .bracket-col {
+        min-width: 190px;
+        flex: 1 1 0;
+      }
+    }
+
+    .full-bracket.compact .match-header {
+      padding: 4px 10px;
+      font-size: 11px;
+    }
+
+    .full-bracket.compact .slot-btn {
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+
+    .full-bracket.compact .bracket-col-matches {
+      gap: 8px;
     }
 
     .bracket-col-title {
@@ -548,13 +628,17 @@
         <div class="toolbar-actions">
           <button id="toggleCompletedBtn" class="btn-secondary btn-sm" type="button">Hide Done</button>
           <button id="toggleLayoutBtn" class="btn-secondary btn-sm" type="button">Full Bracket</button>
+          <button id="tvModeBtn" class="btn-secondary btn-sm" type="button">TV Mode</button>
         </div>
       </div>
 
       <div id="roundTabs" class="view-tabs"></div>
 
       <div id="singleRoundContainer" class="round-matches"></div>
-      <div id="fullBracketContainer" class="full-bracket hidden"></div>
+      <div id="fullBracketWrap" class="full-bracket-wrap hidden">
+        <svg id="bracketConnectors" class="bracket-connectors" aria-hidden="true"></svg>
+        <div id="fullBracketContainer" class="full-bracket"></div>
+      </div>
 
       <p class="status-note">Tap the other player in any match to change a result.</p>
     </main>
@@ -602,8 +686,11 @@
       const progressText = document.getElementById("progressText");
       const toggleCompletedBtn = document.getElementById("toggleCompletedBtn");
       const toggleLayoutBtn = document.getElementById("toggleLayoutBtn");
+      const tvModeBtn = document.getElementById("tvModeBtn");
       const roundTabs = document.getElementById("roundTabs");
       const singleRoundContainer = document.getElementById("singleRoundContainer");
+      const fullBracketWrap = document.getElementById("fullBracketWrap");
+      const bracketConnectors = document.getElementById("bracketConnectors");
       const fullBracketContainer = document.getElementById("fullBracketContainer");
 
       function saveState() {
@@ -819,7 +906,8 @@
           </button>`;
         };
 
-        return `<div class="match-card">
+        const stateCls = match.winner ? "" : (ready ? " ready" : " waiting");
+        return `<div class="match-card${stateCls}" data-card-r="${rIdx}" data-card-m="${mIdx}">
           <div class="match-header"><span>${label}</span><span>${status}</span></div>
           ${renderSlot(match.p1, "p1")}
           ${renderSlot(match.p2, "p2")}
@@ -865,7 +953,8 @@
         if (state.fullView) {
           roundTabs.classList.add("hidden");
           singleRoundContainer.classList.add("hidden");
-          fullBracketContainer.classList.remove("hidden");
+          fullBracketWrap.classList.remove("hidden");
+          fullBracketContainer.classList.toggle("compact", state.players.length >= 16);
 
           const colsHtml = rounds.map((round, rIdx) => {
             const visibleMatches = round
@@ -881,10 +970,12 @@
           }).filter(Boolean).join("");
 
           fullBracketContainer.innerHTML = colsHtml || `<p class="empty-hint" style="width:100%;text-align:center;">All matches complete!</p>`;
+          requestAnimationFrame(drawConnectors);
         } else {
           roundTabs.classList.remove("hidden");
           singleRoundContainer.classList.remove("hidden");
-          fullBracketContainer.classList.add("hidden");
+          fullBracketWrap.classList.add("hidden");
+          bracketConnectors.innerHTML = "";
 
           if (state.activeRound >= totalRounds) state.activeRound = 0;
 
@@ -902,6 +993,67 @@
             : `<p class="empty-hint" style="grid-column:1/-1;text-align:center;">All matches in this round are complete.</p>`;
         }
       }
+
+      function drawConnectors() {
+        if (!state.fullView || state.hideCompleted || state.phase !== "bracket") {
+          bracketConnectors.innerHTML = "";
+          return;
+        }
+        const wrapRect = fullBracketWrap.getBoundingClientRect();
+        const width = fullBracketContainer.scrollWidth;
+        const height = fullBracketContainer.scrollHeight;
+        bracketConnectors.setAttribute("width", width);
+        bracketConnectors.setAttribute("height", height);
+        bracketConnectors.style.width = width + "px";
+        bracketConnectors.style.height = height + "px";
+
+        const paths = [];
+        for (let r = 0; r < state.rounds.length - 1; r++) {
+          for (let m = 0; m < state.rounds[r].length; m++) {
+            const fromEl = fullBracketContainer.querySelector(`[data-card-r="${r}"][data-card-m="${m}"]`);
+            const toEl = fullBracketContainer.querySelector(`[data-card-r="${r + 1}"][data-card-m="${Math.floor(m / 2)}"]`);
+            if (!fromEl || !toEl) continue;
+            const fromRect = fromEl.getBoundingClientRect();
+            const toRect = toEl.getBoundingClientRect();
+            const x1 = fromRect.right - wrapRect.left + fullBracketWrap.scrollLeft;
+            const y1 = fromRect.top + fromRect.height / 2 - wrapRect.top;
+            const x2 = toRect.left - wrapRect.left + fullBracketWrap.scrollLeft;
+            const y2 = toRect.top + toRect.height / 2 - wrapRect.top;
+            const midX = (x1 + x2) / 2;
+            paths.push(`<path d="M ${x1} ${y1} H ${midX} V ${y2} H ${x2}" />`);
+          }
+        }
+        bracketConnectors.innerHTML = paths.join("");
+      }
+
+      window.addEventListener("resize", () => {
+        if (state.phase === "bracket" && state.fullView) {
+          requestAnimationFrame(drawConnectors);
+        }
+      });
+
+      tvModeBtn.addEventListener("click", () => {
+        const isTv = document.body.classList.toggle("tv-mode");
+        tvModeBtn.textContent = isTv ? "Exit TV" : "TV Mode";
+        tvModeBtn.classList.toggle("btn-active", isTv);
+        tvModeBtn.classList.toggle("btn-secondary", !isTv);
+        if (isTv && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else if (!isTv && document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+        requestAnimationFrame(drawConnectors);
+      });
+
+      document.addEventListener("fullscreenchange", () => {
+        if (!document.fullscreenElement && document.body.classList.contains("tv-mode")) {
+          document.body.classList.remove("tv-mode");
+          tvModeBtn.textContent = "TV Mode";
+          tvModeBtn.classList.remove("btn-active");
+          tvModeBtn.classList.add("btn-secondary");
+          requestAnimationFrame(drawConnectors);
+        }
+      });
 
       function render() {
         if (state.phase === "bracket" && state.rounds.length > 0) {
